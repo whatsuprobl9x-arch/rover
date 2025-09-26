@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sign In — Roblox</title>
+  <style>
+    :root { --accent: #2563eb; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#f8fafc,#eef2ff);
+      color: #0f172a;
+    }
+    .card {
+      background: white;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.08);
+      text-align: center;
+      width: 360px;
+    }
+    h1 { margin: 0 0 8px; font-size: 20px; }
+    p { margin: 0 0 18px; color: #475569; font-size: 14px; }
+    .btn {
+      display: inline-block;
+      padding: 12px 18px;
+      background: var(--accent);
+      color: white;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      font-size: 15px;
+    }
+    .small { margin-top: 10px; font-size: 13px; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <h1>Sign in with Roblox</h1>
+    <p>You will be taken to a Roblox profile. We’ll open it in a window sized to your screen for the best view.</p>
+
+    <button id="signin" class="btn">Sign In With Roblox</button>
+    <div class="small">If popup is blocked, the page will open in the current tab.</div>
+  </div>
+
+  <script>
+    (function () {
+      const destination = 'https://www.roblox.tc/users/4100489085/profile';
+
+      function openMaximized(url) {
+        // Try to open a new window first. Use an empty URL to get a same-origin window
+        // so we can call resize/move (these APIs may still be restricted by the browser).
+        const features = [
+          'toolbar=no',
+          'menubar=no',
+          'status=no',
+          'location=yes', // keep location visible for transparency (change to no if you prefer)
+          'resizable=yes',
+          'scrollbars=yes'
+        ].join(',');
+
+        // First attempt: open a new blank window and then navigate it to the URL
+        const popup = window.open('about:blank', '_blank', features);
+
+        if (!popup) {
+          // Popup was blocked. Navigate current page as a fallback.
+          window.location.href = url;
+          return;
+        }
+
+        try {
+          // Attempt to move and resize the popup to occupy the available screen.
+          // Many browsers honor this for user-initiated popups; others may ignore.
+          const availW = screen.availWidth || screen.width;
+          const availH = screen.availHeight || screen.height;
+
+          popup.resizeTo(availW, availH);
+          popup.moveTo(0, 0);
+        } catch (err) {
+          // Some browsers disallow resize/move — ignore silently.
+        }
+
+        // Give the popup a moment to be ready, then navigate it to the destination.
+        // We navigate from the same-origin about:blank so that opener scripts can run.
+        try {
+          popup.location.href = url;
+          popup.focus();
+        } catch (err) {
+          // If setting location fails for any reason, fallback to navigating current tab.
+          window.location.href = url;
+        }
+      }
+
+      document.getElementById('signin').addEventListener('click', function (e) {
+        // This is a direct user gesture, so popup/resize attempts are most likely allowed.
+        openMaximized(destination);
+      }, false);
+    })();
+  </script>
+</body>
+</html>
